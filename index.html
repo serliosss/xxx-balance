@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Статистика</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Telegram Web App -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+    <div class="app">
+        <header>
+            <div class="logo">📊 ANALYTICS</div>
+            <nav>
+                <button id="menu-toggle">☰</button>
+                <ul id="menu" class="hidden">
+                    <li><a href="#" id="nav-home">Главная</a></li>
+                    <li><a href="#" id="nav-settings">Настройки</a></li>
+                    <li><a href="#" id="nav-export">Экспорт</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main>
+            <!-- Статистика за сегодня -->
+            <section class="card">
+                <h2>📅 Сегодня <span id="today-date"></span></h2>
+                <div class="stats-grid">
+                    <div><span>Токенов всего:</span> <strong id="today-tokens">0</strong></div>
+                    <div><span>USD:</span> <strong id="today-usd">$0</strong></div>
+                    <div><span>RUB:</span> <strong id="today-rub">₽0</strong></div>
+                    <div><span>Подписчиков +:</span> <strong id="today-subs">0</strong></div>
+                    <div><span>Остаток токенов:</span> <strong id="balance-total">0</strong></div>
+                </div>
+                <button id="btn-edit-today" class="btn primary">✏️ Добавить/обновить за сегодня</button>
+            </section>
+
+            <!-- Форма ввода (скрыта по умолчанию) -->
+            <section id="edit-form" class="card hidden">
+                <h2>Редактирование</h2>
+                <form id="day-form">
+                    <label>Дата: <input type="date" id="form-date" required></label>
+                    <label>Стрип токены: <input type="number" id="form-strip-in" step="1" min="0" required></label>
+                    <label>Чатур токены (накоп.): <input type="number" id="form-chatur-cum" step="1" min="0" required></label>
+                    <label>Стрипскор: <input type="number" id="form-strip-score" step="1" min="0" required></label>
+                    <label>Подписчики Стрип: <input type="number" id="form-subs-strip" step="1" min="0" required></label>
+                    <label>Подписчики Чатур: <input type="number" id="form-subs-chatur" step="1" min="0" required></label>
+                    <div class="form-actions">
+                        <button type="submit" class="btn success">Сохранить</button>
+                        <button type="button" id="btn-cancel-edit" class="btn">Отмена</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Статистика за период -->
+            <section class="card">
+                <h2>📆 Статистика за период</h2>
+                <div class="period-selector">
+                    <input type="date" id="period-start">
+                    <span>—</span>
+                    <input type="date" id="period-end">
+                    <button id="btn-period-show" class="btn">Показать</button>
+                    <div class="quick-periods">
+                        <button data-days="1">Сегодня</button>
+                        <button data-days="7">Неделя</button>
+                        <button data-days="30">Месяц</button>
+                    </div>
+                </div>
+                <div class="stats-grid" id="period-stats">
+                    <div><span>Токенов всего:</span> <strong id="period-tokens">0</strong></div>
+                    <div><span>USD:</span> <strong id="period-usd">$0</strong></div>
+                    <div><span>RUB:</span> <strong id="period-rub">₽0</strong></div>
+                    <div><span>Подписчиков:</span> <strong id="period-subs">0</strong></div>
+                </div>
+            </section>
+
+            <!-- Статистика по сайту -->
+            <section class="card">
+                <h2>🌐 По сайту</h2>
+                <div class="site-selector">
+                    <select id="site-select">
+                        <option value="strip">🍎 Стрип</option>
+                        <option value="chatur">🦋 Чатур</option>
+                    </select>
+                    <button id="btn-site-show" class="btn">Показать</button>
+                </div>
+                <div class="stats-grid" id="site-stats">
+                    <div><span>Токенов:</span> <strong id="site-tokens">0</strong></div>
+                    <div><span>USD:</span> <strong id="site-usd">$0</strong></div>
+                    <div><span>RUB:</span> <strong id="site-rub">₽0</strong></div>
+                    <div><span>Подписчиков:</span> <strong id="site-subs">0</strong></div>
+                </div>
+            </section>
+
+            <!-- Графики -->
+            <section class="card">
+                <h2>📈 Графики</h2>
+                <div class="chart-tabs">
+                    <button data-chart="tokens" class="active">Токены</button>
+                    <button data-chart="usd">USD</button>
+                    <button data-chart="rub">RUB</button>
+                    <button data-chart="subs_strip">Подписчики Стрип</button>
+                    <button data-chart="subs_chatur">Подписчики Чатур</button>
+                </div>
+                <canvas id="mainChart" width="400" height="200"></canvas>
+            </section>
+
+            <!-- Настройки (скрыты) -->
+            <section id="settings-panel" class="card hidden">
+                <h2>⚙️ Настройки</h2>
+                <div>
+                    <p>Дата сброса остатка Стрип: <span id="reset-strip-date">-</span></p>
+                    <button id="btn-reset-strip" class="btn warn">Сбросить остаток Стрип</button>
+                </div>
+                <div>
+                    <p>Дата сброса остатка Чатур: <span id="reset-chatur-date">-</span></p>
+                    <button id="btn-reset-chatur" class="btn warn">Сбросить остаток Чатур</button>
+                </div>
+                <hr>
+                <button id="btn-wipe-all" class="btn danger">🗑 Очистить все данные</button>
+            </section>
+        </main>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
